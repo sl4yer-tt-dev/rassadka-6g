@@ -6,17 +6,24 @@
 <title>Рассадка класса</title>
 <style>
   :root {
-    --desk-bg: #f3e6d0;       /* бежевый фон парты */
-    --desk-border: #c9a97a;   /* бежево-коричневая рамка */
+    color-scheme: light;
+    --desk-bg: #f3e6d0;
+    --desk-border: #c9a97a;
     --desk-bg-hover: #ecdcbf;
     --accent: #4a90d9;
-    --bg: #f7f5f1;
+    --accent-hover: #3d7cc0;
+    --bg: #f5f2ec;
     --card: #ffffff;
     --text: #2b2b2b;
-    --muted: #7a7a7a;
+    --muted: #8a8a8a;
+    --border: #e4e0d8;
+    --shadow-sm: 0 1px 3px rgba(0,0,0,.06);
+    --shadow-md: 0 4px 16px rgba(0,0,0,.08);
+    --shadow-lg: 0 12px 48px rgba(0,0,0,.18);
   }
 
   * { box-sizing: border-box; }
+  html, body { height: 100%; }
 
   body {
     font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
@@ -24,66 +31,80 @@
     padding: 0;
     background: var(--bg);
     color: var(--text);
+    min-height: 100vh;
+    overflow-x: hidden;
   }
 
   header {
     display: flex;
     align-items: center;
     justify-content: space-between;
-    padding: 16px 24px;
+    padding: 14px 24px;
     background: var(--card);
-    box-shadow: 0 1px 4px rgba(0,0,0,.06);
+    box-shadow: var(--shadow-sm);
     position: sticky;
     top: 0;
     z-index: 10;
   }
 
   header h1 {
-    font-size: 20px;
+    font-size: 19px;
     margin: 0;
-    font-weight: 600;
-  }
-
-  .header-right {
+    font-weight: 650;
     display: flex;
     align-items: center;
-    gap: 10px;
+    gap: 8px;
   }
+  header h1::before {
+    content: "";
+    width: 8px;
+    height: 22px;
+    border-radius: 3px;
+    background: var(--accent);
+    display: inline-block;
+  }
+
+  .header-right { display: flex; align-items: center; gap: 8px; }
 
   button {
     font-family: inherit;
     font-size: 14px;
+    font-weight: 500;
     padding: 8px 16px;
-    border-radius: 8px;
+    border-radius: 9px;
     border: none;
     cursor: pointer;
-    transition: background .15s, transform .05s;
+    transition: background .15s, transform .08s;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
   }
-  button:active { transform: scale(.97); }
+  button:active { transform: scale(.96); }
 
-  .btn-primary {
-    background: var(--accent);
-    color: #fff;
-  }
-  .btn-primary:hover { background: #3d7cc0; }
-
-  .btn-ghost {
-    background: transparent;
-    color: var(--text);
-    border: 1px solid #ddd;
-  }
-  .btn-ghost:hover { background: #f0f0f0; }
-
-  .btn-danger {
-    background: #fbeaea;
-    color: #b33;
-  }
+  .btn-primary { background: var(--accent); color: #fff; }
+  .btn-primary:hover { background: var(--accent-hover); }
+  .btn-ghost { background: transparent; color: var(--text); border: 1px solid var(--border); }
+  .btn-ghost:hover { background: #f3f1ec; }
+  .btn-danger { background: #fbeaea; color: #b33; }
   .btn-danger:hover { background: #f6d6d6; }
 
+  input {
+    background-color: #ffffff !important;
+    color: #2b2b2b !important;
+    border: 1px solid var(--border);
+    border-radius: 9px;
+    font-family: inherit;
+  }
+  input:focus {
+    outline: none;
+    border-color: var(--accent);
+    box-shadow: 0 0 0 3px rgba(74,144,217,.15);
+  }
+
   main {
-    max-width: 960px;
-    margin: 24px auto;
-    padding: 0 16px;
+    width: 100%;
+    margin: 0;
+    padding: 20px 20px 40px;
   }
 
   .teacher-bar {
@@ -92,111 +113,216 @@
     flex-wrap: wrap;
     align-items: center;
     background: var(--card);
-    padding: 14px;
-    border-radius: 12px;
-    box-shadow: 0 1px 4px rgba(0,0,0,.05);
+    padding: 14px 16px;
+    border-radius: 14px;
+    box-shadow: var(--shadow-sm);
     margin-bottom: 20px;
   }
+
   .teacher-bar input {
-    padding: 8px 12px;
-    border: 1px solid #ddd;
-    border-radius: 8px;
+    padding: 9px 13px;
     font-size: 14px;
     flex: 1 1 200px;
   }
-  #status {
-    color: var(--muted);
-    font-size: 12px;
-    margin-left: auto;
+
+  #status { color: var(--muted); font-size: 12px; margin-left: auto; display: flex; align-items: center; gap: 6px; }
+  #status::before { content: ""; width: 8px; height: 8px; border-radius: 50%; background: #c4c4c4; }
+  #status.online::before { background: #4caf50; }
+
+  /* ===== СЕТКА ===== */
+  #grid {
+    display: flex;
+    justify-content: center;
+    align-items: stretch;
+    gap: 16px;
+    width: 100%;
+    max-width: 1200px;
+    margin: 0 auto;
   }
 
-  #grid {
-    display: grid;
-    gap: 10px;
+  .row-group {
+    display: flex;
     background: var(--card);
     padding: 16px;
-    border-radius: 12px;
-    box-shadow: 0 1px 4px rgba(0,0,0,.05);
+    border-radius: 16px;
+    box-shadow: var(--shadow-md);
+    gap: 12px;
+    flex: 1;
+    min-width: 0;
   }
 
+  .row-group + .row-group {
+    border-left: 2px dashed #d6cdbf;
+    padding-left: 20px;
+    margin-left: 4px;
+  }
+
+  .variant-col {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    flex: 1;
+    min-width: 0;
+  }
+
+  .row-group .variant-col + .variant-col {
+    border-left: 2px dashed #e4e0d8;
+    padding-left: 12px;
+    margin-left: 2px;
+  }
+
+  /* ===== ПАРТЫ ===== */
   .cell {
-    min-height: 72px;
-    border: 2px dashed #ddd;
+    position: relative;
+    min-height: 64px;
+    min-width: 0;
+    border: 2px dashed var(--border);
     border-radius: 10px;
     display: flex;
+    flex-direction: column;
     align-items: center;
     justify-content: center;
-    padding: 6px;
+    padding: 4px;
     text-align: center;
-    font-size: 13px;
-    background: #fafafa;
+    font-size: 11px;
+    background: #faf9f6;
     user-select: none;
-    transition: background .15s, border-color .15s;
+    -webkit-user-select: none;
+    gap: 4px;
+    overflow: hidden;
+    transition: border-color 0.2s, transform 0.1s;
+    touch-action: none; /* Отключаем скролл при перетаскивании пальцем */
   }
 
   .cell.occupied {
     border: 2px solid var(--desk-border);
     background: var(--desk-bg);
-    font-weight: 500;
-    cursor: default;
+    cursor: pointer; /* Обычный палец */
   }
 
-  .cell.occupied[draggable="true"] {
-    cursor: grab;
-  }
-  .cell.occupied[draggable="true"]:hover {
-    background: var(--desk-bg-hover);
-  }
-
-  .cell.drag-over {
-    background: #e8f0fa;
-    border-color: var(--accent);
+  .cell.drag-over { 
+    background: #e8f0fa !important; 
+    border-color: var(--accent) !important; 
+    border-style: solid; 
+    transform: scale(1.05);
   }
 
-  /* ===== Модальное окно входа ===== */
+  .cell.is-dragging {
+    opacity: 0.4;
+  }
+
+  /* Эффект удержания (заливка красным) */
+  .cell.hold-active {
+    border-color: #e74c3c !important;
+  }
+  .cell.hold-active::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    height: 100%;
+    width: 100%;
+    background: rgba(231, 76, 60, 0.3);
+    z-index: 0;
+    animation: fillProgress 3s linear forwards;
+    pointer-events: none;
+  }
+  @keyframes fillProgress {
+    from { clip-path: inset(0 100% 0 0); }
+    to { clip-path: inset(0 0 0 0); }
+  }
+
+  .cell > * { position: relative; z-index: 1; }
+
+  .avatar {
+    width: 32px;
+    height: 32px;
+    border-radius: 50%;
+    background: #fff;
+    border: 1px solid var(--desk-border);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    overflow: hidden;
+    flex-shrink: 0;
+    pointer-events: none;
+  }
+  .avatar svg { width: 100%; height: 100%; display: block; }
+
+  .student-name {
+    font-size: 11px;
+    font-weight: 600;
+    color: #5a4632;
+    line-height: 1.1;
+    width: 100%;
+    max-width: 100%;
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    word-break: break-word;
+    pointer-events: none;
+  }
+
+  /* Модалки */
   .modal-backdrop {
     display: none;
     position: fixed;
     inset: 0;
-    background: rgba(0,0,0,.4);
+    background: rgba(30,30,30,.45);
     z-index: 100;
     align-items: center;
     justify-content: center;
+    padding: 16px;
   }
   .modal-backdrop.open { display: flex; }
-
   .modal {
     background: var(--card);
-    border-radius: 14px;
+    border-radius: 18px;
     padding: 24px;
     width: 100%;
     max-width: 340px;
-    box-shadow: 0 10px 40px rgba(0,0,0,.2);
+    box-shadow: var(--shadow-lg);
+    text-align: center;
   }
-  .modal h2 {
-    margin: 0 0 16px;
-    font-size: 18px;
-  }
+  .modal h2 { margin: 0 0 10px; font-size: 20px; }
+  .modal p { margin: 0 0 20px; color: var(--muted); font-size: 14px; line-height: 1.4; }
+  .modal .subtitle { font-size: 13px; margin: 0 0 16px; text-align: left; }
   .modal input {
     display: block;
     width: 100%;
-    padding: 10px 12px;
+    padding: 10px;
     margin-bottom: 12px;
-    border: 1px solid #ddd;
-    border-radius: 8px;
     font-size: 14px;
   }
-  .modal-actions {
-    display: flex;
-    gap: 10px;
-    justify-content: flex-end;
+  .modal-actions { display: flex; gap: 10px; justify-content: center; }
+  .modal-actions button { flex: 1; justify-content: center; }
+  
+  #loginMsg { display: block; color: #b33; font-size: 13px; margin-bottom: 10px; min-height: 16px; text-align: left; }
+
+  /* ===== МОБИЛЬНАЯ ВЕРСИЯ ===== */
+  @media (max-width: 900px) {
+    main { padding: 12px 8px 30px; }
+    #grid { gap: 8px; }
+    .row-group { padding: 8px 6px; gap: 6px; border-radius: 10px; }
+    .row-group + .row-group { padding-left: 8px; margin-left: 0; }
+    .variant-col { gap: 6px; }
+    .row-group .variant-col + .variant-col { padding-left: 6px; margin-left: 0; }
+    .cell { min-height: 50px; border-radius: 6px; padding: 2px; gap: 2px; font-size: 9px; }
+    .avatar { width: 20px; height: 20px; }
+    .student-name { font-size: 8px; -webkit-line-clamp: 3; }
+    .teacher-bar { padding: 8px; gap: 6px; }
+    .teacher-bar input { flex: 1 1 100%; padding: 6px; font-size: 12px; }
+    button { padding: 6px 10px; font-size: 12px; }
+    .modal { padding: 16px; }
   }
-  #loginMsg {
-    display: block;
-    color: #b33;
-    font-size: 13px;
-    margin-bottom: 10px;
-    min-height: 16px;
+
+  @media (max-width: 400px) {
+    .cell { min-height: 44px; }
+    .avatar { width: 16px; height: 16px; }
+    .student-name { font-size: 7px; }
   }
 </style>
 </head>
@@ -205,7 +331,10 @@
 <header>
   <h1>Рассадка класса</h1>
   <div class="header-right">
-    <button id="openLoginBtn" class="btn-primary">Войти</button>
+    <button id="openLoginBtn" class="btn-primary">
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4"/><polyline points="10 17 15 12 10 7"/><line x1="15" y1="12" x2="3" y2="12"/></svg>
+      Войти
+    </button>
     <button id="logoutBtn" class="btn-ghost" style="display:none">Выйти</button>
   </div>
 </header>
@@ -221,16 +350,31 @@
   <div id="grid"></div>
 </main>
 
-<!-- Модальное окно входа -->
+<!-- Модалка входа -->
 <div class="modal-backdrop" id="loginModal">
   <div class="modal">
     <h2>Вход для учителя</h2>
+    <p class="subtitle">Только учитель может менять рассадку</p>
     <span id="loginMsg"></span>
-    <input id="email" type="email" placeholder="Email" autocomplete="username" />
-    <input id="password" type="password" placeholder="Пароль" autocomplete="current-password" />
+    <label for="email">Email</label>
+    <input id="email" type="email" placeholder="teacher@school.ru" autocomplete="username" />
+    <label for="password">Пароль</label>
+    <input id="password" type="password" placeholder="••••••••" autocomplete="current-password" />
     <div class="modal-actions">
       <button id="cancelLoginBtn" class="btn-ghost">Отмена</button>
       <button id="loginBtn" class="btn-primary">Войти</button>
+    </div>
+  </div>
+</div>
+
+<!-- Модалка подтверждения удаления -->
+<div class="modal-backdrop" id="deleteModal">
+  <div class="modal">
+    <h2>Удалить ученика?</h2>
+    <p id="deleteModalText">Вы уверены, что хотите убрать <b>Имя</b> с этого места?</p>
+    <div class="modal-actions">
+      <button id="cancelDeleteBtn" class="btn-ghost">Отмена</button>
+      <button id="confirmDeleteBtn" class="btn-danger">Удалить</button>
     </div>
   </div>
 </div>
@@ -243,40 +387,59 @@ const SUPABASE_ANON_KEY = 'sb_publishable_y0XXjYlWgMT5p0nTn0mzPw_xdl4-sFK';
 
 const supabase = createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
 
-const ROWS = 5;
-const COLS = 6;
+const ROWS = 3;
+const VARIANTS_PER_ROW = 2;
+const DESKS_PER_VARIANT = 5;
 
 const grid = document.getElementById('grid');
-grid.style.gridTemplateColumns = `repeat(${COLS}, 1fr)`;
-
 const loginModal = document.getElementById('loginModal');
+const deleteModal = document.getElementById('deleteModal');
 const openLoginBtn = document.getElementById('openLoginBtn');
 const logoutBtn = document.getElementById('logoutBtn');
 const loginMsg = document.getElementById('loginMsg');
+const statusEl = document.getElementById('status');
+const deleteModalText = document.getElementById('deleteModalText');
 
 let seats = [];
-let dragId = null;
 let isTeacher = false;
+let seatToDelete = null;
 
-// ---------- Модалка ----------
+// --- Модалки ---
 openLoginBtn.addEventListener('click', () => {
   loginMsg.textContent = '';
   loginModal.classList.add('open');
-  document.getElementById('email').focus();
+  setTimeout(() => document.getElementById('email').focus(), 50);
 });
-document.getElementById('cancelLoginBtn').addEventListener('click', () => {
-  loginModal.classList.remove('open');
-});
-loginModal.addEventListener('click', e => {
-  if (e.target === loginModal) loginModal.classList.remove('open');
+document.getElementById('cancelLoginBtn').addEventListener('click', () => loginModal.classList.remove('open'));
+loginModal.addEventListener('click', e => { if (e.target === loginModal) loginModal.classList.remove('open'); });
+
+document.getElementById('cancelDeleteBtn').addEventListener('click', () => {
+  deleteModal.classList.remove('open');
+  seatToDelete = null;
 });
 
-// ---------- Аутентификация ----------
+document.getElementById('confirmDeleteBtn').addEventListener('click', async () => {
+  if (seatToDelete) {
+    deleteModal.classList.remove('open');
+    await supabase.from('seats').delete().eq('id', seatToDelete);
+    seatToDelete = null;
+  }
+});
+
+document.addEventListener('keydown', e => {
+  if (e.key === 'Escape') {
+    loginModal.classList.remove('open');
+    deleteModal.classList.remove('open');
+    seatToDelete = null;
+  }
+});
+
+// --- Аутентификация ---
 async function checkAuth() {
   const { data: { session } } = await supabase.auth.getSession();
   isTeacher = !!session;
-  openLoginBtn.style.display = isTeacher ? 'none' : 'inline-block';
-  logoutBtn.style.display = isTeacher ? 'inline-block' : 'none';
+  openLoginBtn.style.display = isTeacher ? 'none' : 'inline-flex';
+  logoutBtn.style.display = isTeacher ? 'inline-flex' : 'none';
   document.getElementById('teacherBar').style.display = isTeacher ? 'flex' : 'none';
   render();
 }
@@ -284,7 +447,10 @@ async function checkAuth() {
 document.getElementById('loginBtn').addEventListener('click', async () => {
   const email = document.getElementById('email').value.trim();
   const password = document.getElementById('password').value;
-  if (!email || !password) return;
+  if (!email || !password) {
+    loginMsg.textContent = 'Введите email и пароль';
+    return;
+  }
   const { error } = await supabase.auth.signInWithPassword({ email, password });
   if (error) {
     loginMsg.textContent = 'Ошибка: ' + error.message;
@@ -301,56 +467,188 @@ logoutBtn.addEventListener('click', async () => {
   location.reload();
 });
 
-// ---------- Отрисовка ----------
-function render() {
-  grid.innerHTML = '';
-  for (let r = 0; r < ROWS; r++) {
-    for (let c = 0; c < COLS; c++) {
-      const seat = seats.find(s => s.row === r && s.col === c);
-      const cell = document.createElement('div');
-      cell.className = 'cell' + (seat ? ' occupied' : '');
-      cell.textContent = seat ? seat.name : '';
-      cell.dataset.row = r;
-      cell.dataset.col = c;
+// --- Смайлик ---
+function makeHead() {
+  const svgNS = 'http://www.w3.org/2000/svg';
+  const svg = document.createElementNS(svgNS, 'svg');
+  svg.setAttribute('viewBox', '0 0 40 40');
+  const head = document.createElementNS(svgNS, 'circle');
+  head.setAttribute('cx', '20'); head.setAttribute('cy', '20'); head.setAttribute('r', '16');
+  head.setAttribute('fill', '#ffd93b'); head.setAttribute('stroke', '#e8c000'); head.setAttribute('stroke-width', '1.5');
+  svg.appendChild(head);
+  const eye1 = document.createElementNS(svgNS, 'circle');
+  eye1.setAttribute('cx', '14'); eye1.setAttribute('cy', '16'); eye1.setAttribute('r', '2.5'); eye1.setAttribute('fill', '#333');
+  svg.appendChild(eye1);
+  const eye2 = document.createElementNS(svgNS, 'circle');
+  eye2.setAttribute('cx', '26'); eye2.setAttribute('cy', '16'); eye2.setAttribute('r', '2.5'); eye2.setAttribute('fill', '#333');
+  svg.appendChild(eye2);
+  const smile = document.createElementNS(svgNS, 'path');
+  smile.setAttribute('d', 'M 12 24 Q 20 32 28 24'); smile.setAttribute('stroke', '#333'); smile.setAttribute('stroke-width', '2.5'); smile.setAttribute('fill', 'none'); smile.setAttribute('stroke-linecap', 'round');
+  svg.appendChild(smile);
+  return svg;
+}
 
-      if (seat) {
-        cell.dataset.id = seat.id;
-        if (isTeacher) {
-          cell.draggable = true;
-          cell.addEventListener('dragstart', () => { dragId = seat.id; });
-        }
-      }
+// --- Перемещение ---
+async function moveSeat(movingId, targetRow, targetCol) {
+  const targetSeat = seats.find(s => s.row === targetRow && s.col === targetCol);
+  const movingSeat = seats.find(s => s.id === movingId);
 
-      if (isTeacher) {
-        cell.addEventListener('dragover', e => {
-          e.preventDefault();
-          cell.classList.add('drag-over');
-        });
-        cell.addEventListener('dragleave', () => cell.classList.remove('drag-over'));
-        cell.addEventListener('drop', async e => {
-          e.preventDefault();
-          cell.classList.remove('drag-over');
-          if (dragId == null) return;
-          const newRow = Number(cell.dataset.row);
-          const newCol = Number(cell.dataset.col);
-          const target = seats.find(s => s.row === newRow && s.col === newCol);
-          if (target) {
-            const moving = seats.find(s => s.id === dragId);
-            await supabase.from('seats').update({ row: newRow, col: newCol }).eq('id', dragId);
-            await supabase.from('seats').update({ row: moving.row, col: moving.col }).eq('id', target.id);
-          } else {
-            await supabase.from('seats').update({ row: newRow, col: newCol }).eq('id', dragId);
-          }
-          dragId = null;
-        });
-      }
+  if (!movingSeat) return;
 
-      grid.appendChild(cell);
+  if (targetSeat) {
+    await supabase.from('seats').update({ row: targetRow, col: targetCol }).eq('id', movingId);
+    await supabase.from('seats').update({ row: movingSeat.row, col: movingSeat.col }).eq('id', targetSeat.id);
+  } else {
+    await supabase.from('seats').update({ row: targetRow, col: targetCol }).eq('id', movingId);
+  }
+}
+
+// --- Логика перетаскивания (Pointer Events) ---
+let activeCell = null;
+let dragStartX = 0, dragStartY = 0;
+let holdTimer = null;
+let ghostEl = null;
+let isHolding = false;
+
+function onPointerDown(e, seat, cell) {
+  if (!isTeacher) return;
+  if (e.button !== 0 && e.pointerType === 'mouse') return;
+
+  activeCell = cell;
+  dragStartX = e.clientX;
+  dragStartY = e.clientY;
+  isHolding = true;
+
+  cell.classList.add('hold-active');
+  
+  holdTimer = setTimeout(() => {
+    if (isHolding) {
+      // Сработало удаление (3 сек)
+      isHolding = false;
+      cell.classList.remove('hold-active');
+      activeCell = null;
+      seatToDelete = seat.id;
+      deleteModalText.innerHTML = `Вы уверены, что хотите убрать <b>${seat.name}</b> с этого места?`;
+      deleteModal.classList.add('open');
+    }
+  }, 3000);
+}
+
+function onPointerMove(e) {
+  if (!activeCell) return;
+
+  const dx = e.clientX - dragStartX;
+  const dy = e.clientY - dragStartY;
+
+  // Как только сдвинули больше 5 пикселей — отменяем таймер удаления и начинаем драг
+  if (isHolding && (Math.abs(dx) > 5 || Math.abs(dy) > 5)) {
+    isHolding = false;
+    clearTimeout(holdTimer);
+    activeCell.classList.remove('hold-active');
+    
+    // Создаем призрак
+    ghostEl = activeCell.cloneNode(true);
+    ghostEl.style.position = 'fixed';
+    ghostEl.style.pointerEvents = 'none';
+    ghostEl.style.zIndex = '9999';
+    ghostEl.style.opacity = '0.8';
+    ghostEl.style.width = activeCell.offsetWidth + 'px';
+    ghostEl.style.height = activeCell.offsetHeight + 'px';
+    document.body.appendChild(ghostEl);
+    activeCell.classList.add('is-dragging');
+  }
+
+  if (ghostEl) {
+    ghostEl.style.left = (e.clientX - ghostEl.offsetWidth / 2) + 'px';
+    ghostEl.style.top = (e.clientY - ghostEl.offsetHeight / 2) + 'px';
+
+    const elemBelow = document.elementFromPoint(e.clientX, e.clientY);
+    document.querySelectorAll('.cell.drag-over').forEach(c => c.classList.remove('drag-over'));
+    const targetCell = elemBelow?.closest('.cell');
+    if (targetCell && targetCell !== activeCell) {
+      targetCell.classList.add('drag-over');
     }
   }
 }
 
-// ---------- Данные ----------
+async function onPointerUp(e) {
+  if (!activeCell) return;
+
+  clearTimeout(holdTimer);
+  activeCell.classList.remove('hold-active');
+
+  if (ghostEl) {
+    const elemBelow = document.elementFromPoint(e.clientX, e.clientY);
+    const targetCell = elemBelow?.closest('.cell');
+    document.querySelectorAll('.cell.drag-over').forEach(c => c.classList.remove('drag-over'));
+
+    if (targetCell && targetCell !== activeCell) {
+      const newRow = Number(targetCell.dataset.row);
+      const newCol = Number(targetCell.dataset.col);
+      await moveSeat(activeCell.dataset.id, newRow, newCol);
+    }
+
+    ghostEl.remove();
+    ghostEl = null;
+    activeCell.classList.remove('is-dragging');
+  }
+
+  activeCell = null;
+  isHolding = false;
+}
+
+// --- Отрисовка ---
+function render() {
+  grid.innerHTML = '';
+  for (let rowGroupIndex = 0; rowGroupIndex < ROWS; rowGroupIndex++) {
+    const rowGroup = document.createElement('div');
+    rowGroup.className = `row-group row-${rowGroupIndex + 1}`;
+
+    for (let variantIndex = 0; variantIndex < VARIANTS_PER_ROW; variantIndex++) {
+      const variantCol = document.createElement('div');
+      variantCol.className = 'variant-col';
+
+      for (let deskIndex = 0; deskIndex < DESKS_PER_VARIANT; deskIndex++) {
+        const dbRow = rowGroupIndex; 
+        const dbCol = variantIndex * DESKS_PER_VARIANT + deskIndex; 
+        
+        const seat = seats.find(s => s.row === dbRow && s.col === dbCol);
+        const cell = document.createElement('div');
+        cell.className = 'cell' + (seat ? ' occupied' : '');
+        cell.dataset.row = dbRow;
+        cell.dataset.col = dbCol;
+
+        if (seat) {
+          cell.dataset.id = seat.id;
+          
+          const avatar = document.createElement('div');
+          avatar.className = 'avatar';
+          avatar.appendChild(makeHead());
+          cell.appendChild(avatar);
+
+          const nameEl = document.createElement('div');
+          nameEl.className = 'student-name';
+          nameEl.textContent = seat.name;
+          nameEl.title = seat.name + ' (зажмите на 3 сек. чтобы удалить)';
+          cell.appendChild(nameEl);
+
+          if (isTeacher) {
+            cell.addEventListener('pointerdown', (e) => onPointerDown(e, seat, cell));
+          }
+        }
+        variantCol.appendChild(cell);
+      }
+      rowGroup.appendChild(variantCol);
+    }
+    grid.appendChild(rowGroup);
+  }
+}
+
+document.addEventListener('pointermove', onPointerMove);
+document.addEventListener('pointerup', onPointerUp);
+document.addEventListener('pointercancel', onPointerUp);
+
+// --- Данные ---
 async function loadSeats() {
   const { data, error } = await supabase.from('seats').select('*');
   if (error) { console.error(error); return; }
@@ -359,35 +657,37 @@ async function loadSeats() {
 }
 
 function subscribe() {
-  supabase
-    .channel('seats-channel')
-    .on('postgres_changes', { event: '*', schema: 'public', table: 'seats' }, payload => {
-      if (payload.eventType === 'INSERT') seats.push(payload.new);
-      else if (payload.eventType === 'UPDATE') {
-        const i = seats.findIndex(s => s.id === payload.new.id);
-        if (i >= 0) seats[i] = payload.new;
-      } else if (payload.eventType === 'DELETE') {
-        seats = seats.filter(s => s.id !== payload.old.id);
-      }
-      render();
-    })
-    .subscribe(status => {
-      document.getElementById('status').textContent =
-        status === 'SUBSCRIBED' ? 'Realtime: онлайн' : 'Realtime: ' + status;
-    });
+  supabase.channel('seats-channel').on('postgres_changes', { event: '*', schema: 'public', table: 'seats' }, payload => {
+    if (payload.eventType === 'INSERT') seats.push(payload.new);
+    else if (payload.eventType === 'UPDATE') {
+      const i = seats.findIndex(s => s.id === payload.new.id);
+      if (i >= 0) seats[i] = payload.new;
+    } else if (payload.eventType === 'DELETE') {
+      seats = seats.filter(s => s.id !== payload.old.id);
+    }
+    render();
+  }).subscribe(s => {
+    statusEl.textContent = s === 'SUBSCRIBED' ? 'Онлайн' : s;
+    statusEl.classList.toggle('online', s === 'SUBSCRIBED');
+  });
 }
 
 document.getElementById('addBtn').addEventListener('click', async () => {
-  const name = document.getElementById('studentName').value.trim();
+  const input = document.getElementById('studentName');
+  const name = input.value.trim();
   if (!name) return;
+  
   let free = null;
+  const MAX_COLS = VARIANTS_PER_ROW * DESKS_PER_VARIANT;
   outer: for (let r = 0; r < ROWS; r++) {
-    for (let c = 0; c < COLS; c++) {
+    for (let c = 0; c < MAX_COLS; c++) {
       if (!seats.find(s => s.row === r && s.col === c)) { free = { r, c }; break outer; }
     }
   }
+  
   if (!free) { alert('Нет свободных мест'); return; }
-  document.getElementById('studentName').value = '';
+  input.value = '';
+  input.focus();
   await supabase.from('seats').insert({ name, row: free.r, col: free.c });
 });
 
