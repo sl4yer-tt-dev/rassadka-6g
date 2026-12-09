@@ -191,13 +191,20 @@
     gap: 4px;
     overflow: hidden;
     transition: border-color 0.2s, transform 0.1s;
-    touch-action: none; /* Отключаем скролл при перетаскивании пальцем */
+    touch-action: none; /* Критично для работы Pointer Events! */
   }
 
   .cell.occupied {
     border: 2px solid var(--desk-border);
     background: var(--desk-bg);
-    cursor: pointer; /* Обычный палец */
+    cursor: grab;
+  }
+
+  .cell.selected {
+    border-color: var(--accent) !important;
+    box-shadow: 0 0 0 3px rgba(74,144,217,.3);
+    transform: scale(1.05);
+    z-index: 5;
   }
 
   .cell.drag-over { 
@@ -403,6 +410,7 @@ const deleteModalText = document.getElementById('deleteModalText');
 let seats = [];
 let isTeacher = false;
 let seatToDelete = null;
+let selectedSeatId = null; 
 
 // --- Модалки ---
 openLoginBtn.addEventListener('click', () => {
@@ -431,6 +439,10 @@ document.addEventListener('keydown', e => {
     loginModal.classList.remove('open');
     deleteModal.classList.remove('open');
     seatToDelete = null;
+    if (selectedSeatId) {
+      selectedSeatId = null;
+      render();
+    }
   }
 });
 
@@ -504,29 +516,36 @@ async function moveSeat(movingId, targetRow, targetCol) {
 }
 
 // --- Логика перетаскивания (Pointer Events) ---
-let activeCell = null;
-let dragStartX = 0, dragStartY = 0;
-let holdTimer = null;
-let ghostEl = null;
-let isHolding = false;
+let dragState = {
+  active: false,
+  cell: null,
+  seatId: null,
+  startX: 0,
+  startY: 0,
+  holdTimer: null,
+  ghost: null,
+  isHolding: false
+};
 
 function onPointerDown(e, seat, cell) {
   if (!isTeacher) return;
   if (e.button !== 0 && e.pointerType === 'mouse') return;
 
-  activeCell = cell;
-  dragStartX = e.clientX;
-  dragStartY = e.clientY;
-  isHolding = true;
+  dragState.active = true;
+  dragState.cell = cell;
+  dragState.seatId = seat.id;
+  dragState.startX = e.clientX;
+  dragState.startY = e.clientY;
+  dragState.isHolding = true;
 
   cell.classList.add('hold-active');
-  
-  holdTimer = setTimeout(() => {
-    if (isHolding) {
-      // Сработало удаление (3 сек)
-      isHolding = false;
+
+  dragState.holdTimer = setTimeout(() => {
+    if (dragState.isHolding) {
+      // Удаление
+      dragState.isHolding = false;
       cell.classList.remove('hold-active');
-      activeCell = null;
+      dragState.active = false;
       seatToDelete = seat.id;
       deleteModalText.innerHTML = `Вы уверены, что хотите убрать <b>${seat.name}</b> с этого места?`;
       deleteModal.classList.add('open');
@@ -535,66 +554,69 @@ function onPointerDown(e, seat, cell) {
 }
 
 function onPointerMove(e) {
-  if (!activeCell) return;
+  if (!dragState.active) return;
 
-  const dx = e.clientX - dragStartX;
-  const dy = e.clientY - dragStartY;
+  const dx = e.clientX - dragState.startX;
+  const dy = e.clientY - dragState.startY;
 
-  // Как только сдвинули больше 5 пикселей — отменяем таймер удаления и начинаем драг
-  if (isHolding && (Math.abs(dx) > 5 || Math.abs(dy) > 5)) {
-    isHolding = false;
-    clearTimeout(holdTimer);
-    activeCell.classList.remove('hold-active');
-    
+  // Если двигаемся — отменяем удаление
+  if (dragState.isHolding && (Math.abs(dx) > 5 || Math.abs(dy) > 5)) {
+    dragState.isHolding = false;
+    clearTimeout(dragState.holdTimer);
+    dragState.cell.classList.remove('hold-active');
+
     // Создаем призрак
-    ghostEl = activeCell.cloneNode(true);
-    ghostEl.style.position = 'fixed';
-    ghostEl.style.pointerEvents = 'none';
-    ghostEl.style.zIndex = '9999';
-    ghostEl.style.opacity = '0.8';
-    ghostEl.style.width = activeCell.offsetWidth + 'px';
-    ghostEl.style.height = activeCell.offsetHeight + 'px';
-    document.body.appendChild(ghostEl);
-    activeCell.classList.add('is-dragging');
+    dragState.ghost = dragState.cell.cloneNode(true);
+    dragState.ghost.style.position = 'fixed';
+    dragState.ghost.style.pointerEvents = 'none';
+    dragState.ghost.style.zIndex = '9999';
+    dragState.ghost.style.opacity = '0.8';
+    dragState.ghost.style.width = dragState.cell.offsetWidth + 'px';
+    dragState.ghost.style.height = dragState.cell.offsetHeight + 'px';
+    document.body.appendChild(dragState.ghost);
+    dragState.cell.classList.add('is-dragging');
   }
 
-  if (ghostEl) {
-    ghostEl.style.left = (e.clientX - ghostEl.offsetWidth / 2) + 'px';
-    ghostEl.style.top = (e.clientY - ghostEl.offsetHeight / 2) + 'px';
+  // Двигаем призрак
+  if (dragState.ghost) {
+    dragState.ghost.style.left = (e.clientX - dragState.ghost.offsetWidth / 2) + 'px';
+    dragState.ghost.style.top = (e.clientY - dragState.ghost.offsetHeight / 2) + 'px';
 
     const elemBelow = document.elementFromPoint(e.clientX, e.clientY);
     document.querySelectorAll('.cell.drag-over').forEach(c => c.classList.remove('drag-over'));
     const targetCell = elemBelow?.closest('.cell');
-    if (targetCell && targetCell !== activeCell) {
+    if (targetCell && targetCell !== dragState.cell) {
       targetCell.classList.add('drag-over');
     }
   }
 }
 
 async function onPointerUp(e) {
-  if (!activeCell) return;
+  if (!dragState.active) return;
 
-  clearTimeout(holdTimer);
-  activeCell.classList.remove('hold-active');
+  clearTimeout(dragState.holdTimer);
+  dragState.cell.classList.remove('hold-active');
 
-  if (ghostEl) {
+  if (dragState.ghost) {
     const elemBelow = document.elementFromPoint(e.clientX, e.clientY);
     const targetCell = elemBelow?.closest('.cell');
     document.querySelectorAll('.cell.drag-over').forEach(c => c.classList.remove('drag-over'));
 
-    if (targetCell && targetCell !== activeCell) {
+    if (targetCell && targetCell !== dragState.cell) {
       const newRow = Number(targetCell.dataset.row);
       const newCol = Number(targetCell.dataset.col);
-      await moveSeat(activeCell.dataset.id, newRow, newCol);
+      await moveSeat(dragState.seatId, newRow, newCol);
     }
 
-    ghostEl.remove();
-    ghostEl = null;
-    activeCell.classList.remove('is-dragging');
+    dragState.ghost.remove();
+    dragState.ghost = null;
+    dragState.cell.classList.remove('is-dragging');
   }
 
-  activeCell = null;
-  isHolding = false;
+  dragState.active = false;
+  dragState.cell = null;
+  dragState.seatId = null;
+  dragState.isHolding = false;
 }
 
 // --- Отрисовка ---
@@ -621,6 +643,8 @@ function render() {
         if (seat) {
           cell.dataset.id = seat.id;
           
+          if (selectedSeatId === seat.id) cell.classList.add('selected');
+
           const avatar = document.createElement('div');
           avatar.className = 'avatar';
           avatar.appendChild(makeHead());
@@ -629,12 +653,37 @@ function render() {
           const nameEl = document.createElement('div');
           nameEl.className = 'student-name';
           nameEl.textContent = seat.name;
-          nameEl.title = seat.name + ' (зажмите на 3 сек. чтобы удалить)';
+          nameEl.title = seat.name;
           cell.appendChild(nameEl);
 
           if (isTeacher) {
             cell.addEventListener('pointerdown', (e) => onPointerDown(e, seat, cell));
+
+            // --- КЛИК (ВЫДЕЛЕНИЕ И ПЕРЕНОС) ---
+            cell.addEventListener('click', async (e) => {
+              if (cell.classList.contains('is-dragging') || cell.classList.contains('hold-active')) return;
+
+              if (selectedSeatId) {
+                await moveSeat(selectedSeatId, dbRow, dbCol);
+                selectedSeatId = null;
+                render();
+              } else {
+                selectedSeatId = seat.id;
+                render();
+              }
+            });
           }
+        }
+
+        // Клик по пустому месту
+        if (isTeacher && !seat) {
+          cell.addEventListener('click', async () => {
+            if (selectedSeatId) {
+              await moveSeat(selectedSeatId, dbRow, dbCol);
+              selectedSeatId = null;
+              render();
+            }
+          });
         }
         variantCol.appendChild(cell);
       }
